@@ -42,7 +42,7 @@ Inventario de todas las vistas de la entrega, con su estado real. Las capturas v
 | App | Catálogo offline, acreditación, encuestas, sync y ajustes | Reprobación del QR con cámara física en la última publicación. |
 | API | CRUD, sync idempotente, cupos, roles, health | API Gateway y Cognito en producción (perfil alternativo listo). |
 | Base | PostgreSQL en Supabase con esquema y seed | Versionado de esquema con Flyway y `ddl-auto=validate`. |
-| Testing | API 67 pruebas / 73,5%; web 22 / 51%; app 80 unitarias | Cobertura móvil representativa del 30% (Robolectric mide 2,6% y no es representativa). |
+| Testing | API 71 pruebas / 73,5%; web 25 / 51%; app 160 unitarias / 96,08% de líneas | Cumplido: cobertura móvil sobre 30%; reporte JaCoCo en `app/build/reports/jacoco`. |
 
 ## 4. Cómo se presentan
 

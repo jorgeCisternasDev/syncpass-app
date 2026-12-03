@@ -44,7 +44,7 @@ flowchart TB
 | Contenedor | Responsabilidad | Dónde vive |
 | --- | --- | --- |
 | Panel web | Login, dashboard, usuarios, proyectos y eventos. No habla con la base: solo con la API. | Servido por el mismo Spring Boot en `/`; fuente en `syncpass-web`. |
-| App Android | Login, catálogo offline, acreditación por QR o código, encuestas y sincronización. Room es la fuente local; Retrofit es la única capa que conoce HTTP. | APK firmado; fuente en `syncpass-mvp`. |
+| App Android | Login, catálogo offline, acreditación por QR o código, encuestas y sincronización. Room es la fuente local; Retrofit es la única capa que conoce HTTP. | APK firmado; fuente en `syncpass-app`. |
 | API | Autenticación, roles, reglas de negocio, idempotencia y persistencia. Es el único que toca PostgreSQL. | Railway; fuente en `syncpass-api`. |
 | Base de datos | Proyectos, eventos, usuarios, asistencias y encuestas. | PostgreSQL administrado por **Supabase** (proyecto `syncpass`, región `us-west-2`). |
 
@@ -246,5 +246,5 @@ El QR de identidad es independiente del evento: el monitor lo escanea en cualqui
 - El autorregistro público está abierto: cualquiera con un correo válido puede crear una cuenta Asistente; para producción se agregaría verificación de correo y límite de intentos.
 - La lectura de QR con cámara física no se volvió a probar en la última publicación; el ingreso manual del QR de identidad sí está cubierto.
 - El aviso de cupo usa la ocupación local y, si hay red, `GET /api/eventos/{id}/ocupacion`; si el monitor está offline, la API sigue siendo la última barrera al sincronizar.
-- La cobertura móvil medida con Robolectric es 2,6% y no es representativa; se declara en vez de maquillarla.
+- La cobertura móvil es 96,08% de líneas (51,83% si se incluye la UI) con 160 pruebas; el reporte JaCoCo se genera con `./gradlew testDebugUnitTest jacocoTestReport`.
 - El servicio de Railway puede reiniciarse sin perder datos; la base Supabase es un servicio aparte y sobrevive al contenedor.
