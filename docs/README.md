@@ -12,3 +12,4 @@ Esta carpeta es la fuente única de documentación del proyecto. Los documentos 
 - [DIAGRAMAS.md](DIAGRAMAS.md) — diagramas de apoyo.
 - [GUION-DEMO.md](GUION-DEMO.md) — checklist de la demo.
 - [../presentacion/SyncPass_Exposicion_2026-12-04.pdf](../presentacion/SyncPass_Exposicion_2026-12-04.pdf) — deck de la defensa.
+- [Video de la presentación](https://github.com/jorgeCisternasDev/syncpass-app/releases/download/v1.3.0/SyncPass_Presentacion_2026-12-04.mp4) — presentación grabada con voz (18:06).

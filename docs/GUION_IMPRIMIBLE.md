@@ -151,7 +151,7 @@ La rúbrica pedía una instancia EC2 y **no la usé; lo digo con claridad**: AWS
 
 ## 18 · Demo panel — 1:00 (acumulado 14:55)
 
-Paso a la demo. Entro al panel como coordinadora con `coordinador@syncpass.cl` y clave `Coord.2026`. Muestro el dashboard: **tres proyectos, tres eventos**, usuarios, asistencias y encuestas. Abro un evento y reviso su cupo y sus participantes.
+Paso a la demo. Estoy en el panel como coordinadora; el dashboard muestra **tres proyectos, tres eventos**, asistencias y encuestas. Paso por usuarios, abro eventos y reviso el cupo del taller; también recorro proyectos.
 
 No voy a leer números de una pantalla que usted no ve; **lo que importa es que el panel muestra lo mismo que la app acaba de acreditar**. Si la demo falla, uso las capturas de esta lámina y sigo: no improviso una pantalla que no existe.
 
