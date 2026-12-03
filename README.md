@@ -66,6 +66,7 @@ El release firmado requiere un `keystore.properties` local, que no se versiona. 
 - [`docs/GUION_IMPRIMIBLE.md`](docs/GUION_IMPRIMIBLE.md) — guion para imprimir y recitar.
 - [`docs/DIAGRAMAS.md`](docs/DIAGRAMAS.md) — diagramas de apoyo.
 - [`docs/GUION-DEMO.md`](docs/GUION-DEMO.md) — checklist de la demo.
+- [`presentacion/SyncPass_Exposicion_2026-12-04.pdf`](presentacion/SyncPass_Exposicion_2026-12-04.pdf) — deck de la defensa.
 
 ## Cumplimiento de la rúbrica
 

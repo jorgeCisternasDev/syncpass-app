@@ -11,3 +11,4 @@ Esta carpeta es la fuente única de documentación del proyecto. Los documentos 
 - [GUION_IMPRIMIBLE.md](GUION_IMPRIMIBLE.md) — guion para imprimir y recitar.
 - [DIAGRAMAS.md](DIAGRAMAS.md) — diagramas de apoyo.
 - [GUION-DEMO.md](GUION-DEMO.md) — checklist de la demo.
+- [../presentacion/SyncPass_Exposicion_2026-12-04.pdf](../presentacion/SyncPass_Exposicion_2026-12-04.pdf) — deck de la defensa.
