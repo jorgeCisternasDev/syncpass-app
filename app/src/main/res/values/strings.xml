@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SyncPass</string>
+    <string name="permiso_camara_titulo">Camara requerida</string>
+    <string name="permiso_camara_texto">SyncPass usa la camara solo para leer codigos QR de acreditacion.</string>
+    <string name="permiso_conceder">Conceder permiso</string>
+    <string name="permiso_denegado">Sin permiso de camara puedes ingresar el codigo a mano.</string>
+</resources>
