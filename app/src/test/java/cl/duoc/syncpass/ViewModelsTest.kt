@@ -60,11 +60,11 @@ class ViewModelsTest : BasePruebas() {
         apiAuth = FakeAuthApi()
         syncApi = FakeSyncApi()
         auth = AuthRepository(db, apiAuth, store)
-        registro = RegistroRepository(db, store)
+        registro = RegistroRepository(db, store, apiAuth)
         eventos = EventoRepository(
             db = db,
             ubicacion = UbicacionProvider(contexto),
-            sincronizacion = SincronizacionRepository(db, syncApi),
+            sincronizacion = SincronizacionRepository(db, syncApi, store),
             syncScheduler = FakeSyncScheduler(),
             catalogoApi = FakeCatalogoApi()
         )

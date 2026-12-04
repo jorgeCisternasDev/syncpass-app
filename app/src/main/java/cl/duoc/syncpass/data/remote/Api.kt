@@ -17,6 +17,12 @@ data class LoginRequest(
     val password: String
 )
 
+data class RegistroPublicoRequest(
+    val nombre: String,
+    val email: String,
+    val password: String
+)
+
 data class LoginResponse(
     val accessToken: String?,
     val refreshToken: String?,
@@ -49,6 +55,7 @@ data class EventoRemoto(
 data class AsistenciaRemota(
     val eventoId: Long,
     val usuarioId: Long,
+    val usuarioUuid: String? = null,
     val timestamp: Long,
     val validado: Boolean,
     val latitud: Double?,
@@ -60,6 +67,7 @@ data class AsistenciaRemota(
 data class EncuestaRemota(
     val eventoId: Long,
     val usuarioId: Long,
+    val usuarioUuid: String? = null,
     val satisfaccion: Int,
     val utilidad: Int,
     val comentario: String?,
@@ -79,6 +87,9 @@ interface AuthApi {
 
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
+
+    @POST("api/auth/registro-publico")
+    suspend fun registroPublico(@Body request: RegistroPublicoRequest): LoginResponse
 }
 
 interface SyncApi {

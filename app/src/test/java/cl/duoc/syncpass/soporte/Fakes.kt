@@ -6,6 +6,7 @@ import cl.duoc.syncpass.data.remote.CatalogoApi
 import cl.duoc.syncpass.data.remote.EventoRemoto
 import cl.duoc.syncpass.data.remote.LoginRequest
 import cl.duoc.syncpass.data.remote.LoginResponse
+import cl.duoc.syncpass.data.remote.RegistroPublicoRequest
 import cl.duoc.syncpass.data.remote.ProyectoRemoto
 import cl.duoc.syncpass.data.remote.SincronizacionRequest
 import cl.duoc.syncpass.data.remote.SincronizacionResponse
@@ -22,11 +23,32 @@ class FakeAuthApi : AuthApi {
     var error: Throwable? = null
     var peticiones: MutableList<LoginRequest> = mutableListOf()
 
+    var respuestaRegistro: LoginResponse = LoginResponse(
+        accessToken = tokenDemo("uuid-demo"),
+        refreshToken = "refresh-demo",
+        idToken = tokenDemo("uuid-demo")
+    )
+    var errorRegistro: Throwable? = null
+    var registros: MutableList<RegistroPublicoRequest> = mutableListOf()
+
     override suspend fun login(request: LoginRequest): LoginResponse {
         peticiones += request
         error?.let { throw it }
         return respuesta
     }
+
+    override suspend fun registroPublico(request: RegistroPublicoRequest): LoginResponse {
+        registros += request
+        errorRegistro?.let { throw it }
+        return respuestaRegistro
+    }
+}
+
+private fun tokenDemo(sub: String): String {
+    val codificador = java.util.Base64.getUrlEncoder().withoutPadding()
+    val payload = "{\"sub\":\"" + sub + "\",\"groups\":[\"Asistente\"]}"
+    return codificador.encodeToString("{}".toByteArray()) + "." +
+        codificador.encodeToString(payload.toByteArray()) + ".firma"
 }
 
 class FakeSyncApi : SyncApi {

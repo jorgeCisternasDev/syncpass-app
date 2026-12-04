@@ -5,8 +5,10 @@ import cl.duoc.syncpass.BuildConfig
 import cl.duoc.syncpass.data.local.SyncPassDatabase
 import cl.duoc.syncpass.data.remote.AsistenciaRemota
 import cl.duoc.syncpass.data.remote.EncuestaRemota
+import cl.duoc.syncpass.data.remote.SesionStore
 import cl.duoc.syncpass.data.remote.SincronizacionRequest
 import cl.duoc.syncpass.data.remote.SyncApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import java.io.IOException
 import javax.inject.Inject
@@ -32,7 +34,8 @@ sealed interface ResultadoSincronizacion {
 @Singleton
 class SincronizacionRepository @Inject constructor(
     private val db: SyncPassDatabase,
-    private val syncApi: SyncApi
+    private val syncApi: SyncApi,
+    private val sesionStore: SesionStore
 ) {
 
     suspend fun sincronizar(): ResultadoSincronizacion {
@@ -41,6 +44,7 @@ class SincronizacionRepository @Inject constructor(
         val total = pendientesAsistencias.size + pendientesEncuestas.size
         if (total == 0) return ResultadoSincronizacion.NadaPendiente
 
+        val usuarioUuid = sesionStore.usuarioUuid.first()
         val simulado = BuildConfig.MODO_DEMO
         return try {
             if (simulado) {
@@ -52,6 +56,7 @@ class SincronizacionRepository @Inject constructor(
                             AsistenciaRemota(
                                 eventoId = it.eventoId,
                                 usuarioId = it.usuarioId,
+                                usuarioUuid = usuarioUuid,
                                 timestamp = it.timestamp,
                                 validado = it.validado,
                                 latitud = it.latitud,
@@ -63,6 +68,7 @@ class SincronizacionRepository @Inject constructor(
                             EncuestaRemota(
                                 eventoId = it.eventoId,
                                 usuarioId = it.usuarioId,
+                                usuarioUuid = usuarioUuid,
                                 satisfaccion = it.satisfaccion,
                                 utilidad = it.utilidad,
                                 comentario = it.comentario,

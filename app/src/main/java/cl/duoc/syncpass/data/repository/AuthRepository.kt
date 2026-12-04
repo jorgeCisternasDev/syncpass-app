@@ -109,11 +109,14 @@ class AuthRepository @Inject constructor(
             }
             Log.d(TAG, "Login remoto ok: usuarioId=$usuarioId grupos=$grupos")
 
+            val usuarioUuid = LectorJwt.sujeto(respuesta.accessToken.orEmpty())
+                ?: LectorJwt.sujeto(respuesta.idToken.orEmpty())
             sesionStore.guardarSesion(
                 usuarioId = usuarioId,
                 roles = grupos,
                 accessToken = respuesta.accessToken,
-                refreshToken = respuesta.refreshToken
+                refreshToken = respuesta.refreshToken,
+                usuarioUuid = usuarioUuid
             )
 
             val sesion = construirSesion(usuarioId, rol, grupos)

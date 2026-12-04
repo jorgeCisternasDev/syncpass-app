@@ -64,6 +64,8 @@ class RegistroViewModel @Inject constructor(
                             else -> "La contrasena necesita al menos 4 caracteres."
                         }
                     )
+                is ResultadoRegistro.ErrorRed ->
+                    _estado.value = _estado.value.copy(cargando = false, error = r.mensaje)
             }
         }
     }

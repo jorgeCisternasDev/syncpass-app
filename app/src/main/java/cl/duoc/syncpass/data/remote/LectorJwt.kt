@@ -27,6 +27,10 @@ object LectorJwt {
         null
     }
 
+    /** Sujeto (UUID) del token: identidad del usuario en el servidor. */
+    fun sujeto(token: String): String? =
+        claims(token)?.get("sub")?.toString()?.takeIf { it.isNotBlank() }
+
     /**
      * Extrae los grupos del claim `cognito:groups` (o `groups` como alternativa).
      * Devuelve lista vacia si no hay grupos.

@@ -3,6 +3,7 @@ package cl.duoc.syncpass
 import cl.duoc.syncpass.data.local.AsistenciaEntity
 import cl.duoc.syncpass.data.local.EncuestaEntity
 import cl.duoc.syncpass.data.local.EstadoAsistencia
+import cl.duoc.syncpass.data.remote.SesionStore
 import cl.duoc.syncpass.data.repository.ResultadoSincronizacion
 import cl.duoc.syncpass.data.repository.SincronizacionRepository
 import cl.duoc.syncpass.soporte.BasePruebas
@@ -24,7 +25,7 @@ class SincronizacionRepositoryTest : BasePruebas() {
     @Before
     fun preparar() {
         api = FakeSyncApi()
-        repo = SincronizacionRepository(db, api)
+        repo = SincronizacionRepository(db, api, SesionStore(contexto))
     }
 
     private suspend fun encolarPendientes() {

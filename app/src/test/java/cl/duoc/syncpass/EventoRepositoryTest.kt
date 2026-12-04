@@ -11,6 +11,7 @@ import cl.duoc.syncpass.data.repository.ResultadoEncuesta
 import cl.duoc.syncpass.data.repository.ResultadoGuardado
 import cl.duoc.syncpass.data.repository.ResultadoInscripcion
 import cl.duoc.syncpass.data.repository.ResultadoSincronizacion
+import cl.duoc.syncpass.data.remote.SesionStore
 import cl.duoc.syncpass.data.repository.SincronizacionRepository
 import cl.duoc.syncpass.data.repository.UbicacionProvider
 import cl.duoc.syncpass.domain.DatosEvento
@@ -74,7 +75,7 @@ class EventoRepositoryTest : BasePruebas() {
         repo = EventoRepository(
             db = db,
             ubicacion = UbicacionProvider(contexto),
-            sincronizacion = SincronizacionRepository(db, syncApi),
+            sincronizacion = SincronizacionRepository(db, syncApi, SesionStore(contexto)),
             syncScheduler = FakeSyncScheduler(),
             catalogoApi = catalogoApi
         )

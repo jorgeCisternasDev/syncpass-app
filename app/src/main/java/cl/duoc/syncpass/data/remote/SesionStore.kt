@@ -29,6 +29,7 @@ class SesionStore @Inject constructor(
         val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         val ROLES = stringPreferencesKey("roles")
+        val USUARIO_UUID = stringPreferencesKey("usuario_uuid")
     }
 
     /** Cache en memoria para que el interceptor HTTP no bloquee el hilo de red. */
@@ -40,6 +41,10 @@ class SesionStore @Inject constructor(
         prefs[Claves.USUARIO_ID]?.toLongOrNull()
     }
 
+    val usuarioUuid: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[Claves.USUARIO_UUID]
+    }
+
     val roles: Flow<List<String>> = context.dataStore.data.map { prefs ->
         prefs[Claves.ROLES].orEmpty()
             .split(",")
@@ -49,11 +54,14 @@ class SesionStore @Inject constructor(
 
     suspend fun usuarioIdActual(): Long? = usuarioId.first()
 
+    suspend fun usuarioUuidActual(): String? = usuarioUuid.first()
+
     suspend fun guardarSesion(
         usuarioId: Long,
         roles: List<String>,
         accessToken: String?,
-        refreshToken: String?
+        refreshToken: String?,
+        usuarioUuid: String? = null
     ) {
         accessTokenCache = accessToken
         context.dataStore.edit { prefs ->
@@ -61,6 +69,8 @@ class SesionStore @Inject constructor(
             prefs[Claves.ROLES] = roles.joinToString(",")
             if (accessToken != null) prefs[Claves.ACCESS_TOKEN] = accessToken
             if (refreshToken != null) prefs[Claves.REFRESH_TOKEN] = refreshToken
+            if (usuarioUuid != null) prefs[Claves.USUARIO_UUID] = usuarioUuid
+            else prefs.remove(Claves.USUARIO_UUID)
         }
     }
 

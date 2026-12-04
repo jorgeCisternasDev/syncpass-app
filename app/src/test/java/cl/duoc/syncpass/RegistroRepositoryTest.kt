@@ -7,8 +7,10 @@ import cl.duoc.syncpass.data.repository.RegistroRepository
 import cl.duoc.syncpass.data.repository.ResultadoRegistro
 import cl.duoc.syncpass.domain.Rol
 import cl.duoc.syncpass.soporte.BasePruebas
+import cl.duoc.syncpass.soporte.FakeAuthApi
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -19,13 +21,15 @@ class RegistroRepositoryTest : BasePruebas() {
 
     private lateinit var store: SesionStore
     private lateinit var repo: RegistroRepository
+    private lateinit var authApi: FakeAuthApi
 
     @Before
     fun preparar() = runBlocking {
         sembrarCatalogoMinimo()
         store = SesionStore(contexto)
         store.cerrarSesion()
-        repo = RegistroRepository(db, store)
+        authApi = FakeAuthApi()
+        repo = RegistroRepository(db, store, authApi)
     }
 
     @Test
@@ -55,7 +59,8 @@ class RegistroRepositoryTest : BasePruebas() {
         assertEquals("nueva@demo.cl", usuario.email)
         assertEquals(listOf("Asistente"), db.usuarioDao().rolesDe(6L))
         assertEquals(6L, store.usuarioIdActual())
-        assertEquals("token-demo-6", store.accessTokenCache)
+        assertNotNull(store.accessTokenCache)
+        assertEquals("uuid-demo", store.usuarioUuidActual())
     }
 
     @Test
@@ -83,7 +88,7 @@ class RegistroRepositoryTest : BasePruebas() {
             .setTransactionExecutor(Runnable::run)
             .build()
         try {
-            val repoLimpio = RegistroRepository(limpia, SesionStore(contexto))
+            val repoLimpio = RegistroRepository(limpia, SesionStore(contexto), FakeAuthApi())
             val resultado = repoLimpio.crearCuenta("Primera Persona", "primera@demo.cl", "clave1", rol = Rol.COORDINADOR)
 
             assertEquals(ResultadoRegistro.Exito(1L, "SP-0001"), resultado)
