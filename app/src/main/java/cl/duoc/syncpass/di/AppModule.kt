@@ -12,6 +12,8 @@ import cl.duoc.syncpass.data.remote.CatalogoApi
 import cl.duoc.syncpass.data.remote.SesionStore
 import cl.duoc.syncpass.data.remote.SyncApi
 import cl.duoc.syncpass.data.remote.TokenInterceptor
+import cl.duoc.syncpass.sync.SyncScheduler
+import cl.duoc.syncpass.sync.WorkManagerSyncScheduler
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -89,4 +91,9 @@ object AppModule {
     @Provides
     @Singleton
     fun catalogoApi(retrofit: Retrofit): CatalogoApi = retrofit.create(CatalogoApi::class.java)
+
+    @Provides
+    @Singleton
+    fun syncScheduler(@ApplicationContext context: Context): SyncScheduler =
+        WorkManagerSyncScheduler(context)
 }

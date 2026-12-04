@@ -10,6 +10,7 @@ import cl.duoc.syncpass.soporte.BasePruebas
 import cl.duoc.syncpass.soporte.Espera
 import cl.duoc.syncpass.soporte.FakeCatalogoApi
 import cl.duoc.syncpass.soporte.FakeSyncApi
+import cl.duoc.syncpass.soporte.FakeSyncScheduler
 import cl.duoc.syncpass.ui.screens.evento.EventoDetalleViewModel
 import cl.duoc.syncpass.ui.screens.evento.EventoFormViewModel
 import cl.duoc.syncpass.ui.screens.home.HomeViewModel
@@ -41,6 +42,7 @@ class EventoViewModelsTest : BasePruebas() {
             db = db,
             ubicacion = UbicacionProvider(contexto),
             sincronizacion = SincronizacionRepository(db, syncApi),
+            syncScheduler = FakeSyncScheduler(),
             catalogoApi = catalogoApi
         )
     }

@@ -15,6 +15,7 @@ import cl.duoc.syncpass.soporte.Espera
 import cl.duoc.syncpass.soporte.FakeAuthApi
 import cl.duoc.syncpass.soporte.FakeCatalogoApi
 import cl.duoc.syncpass.soporte.FakeSyncApi
+import cl.duoc.syncpass.soporte.FakeSyncScheduler
 import cl.duoc.syncpass.ui.EstadoSesion
 import cl.duoc.syncpass.ui.SesionViewModel
 import cl.duoc.syncpass.ui.screens.encuesta.EncuestaViewModel
@@ -64,6 +65,7 @@ class ViewModelsTest : BasePruebas() {
             db = db,
             ubicacion = UbicacionProvider(contexto),
             sincronizacion = SincronizacionRepository(db, syncApi),
+            syncScheduler = FakeSyncScheduler(),
             catalogoApi = FakeCatalogoApi()
         )
     }

@@ -44,7 +44,7 @@ class SyncWorker @AssistedInject constructor(
                 )
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniqueWork(NOMBRE_TRABAJO, ExistingWorkPolicy.KEEP, solicitud)
+                .enqueueUniqueWork(NOMBRE_TRABAJO, ExistingWorkPolicy.APPEND_OR_REPLACE, solicitud)
         }
     }
 }

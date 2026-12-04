@@ -24,6 +24,7 @@ import cl.duoc.syncpass.domain.DatosEvento
 import cl.duoc.syncpass.domain.DatosProyecto
 import cl.duoc.syncpass.domain.Geo
 import cl.duoc.syncpass.domain.Rol
+import cl.duoc.syncpass.sync.SyncScheduler
 import cl.duoc.syncpass.domain.ValidadorEvento
 import cl.duoc.syncpass.domain.ValidadorProyecto
 import kotlinx.coroutines.flow.Flow
@@ -78,6 +79,7 @@ class EventoRepository @Inject constructor(
     private val db: SyncPassDatabase,
     private val ubicacion: UbicacionProvider,
     private val sincronizacion: SincronizacionRepository,
+    private val syncScheduler: SyncScheduler,
     private val catalogoApi: CatalogoApi
 ) {
 
@@ -332,6 +334,8 @@ class EventoRepository @Inject constructor(
             estado = EstadoAsistencia.PRESENTE
         )
         registros.guardarAsistencia(asistencia)
+        // La acreditacion ya esta en Room: se encola la subida para cuando haya red.
+        syncScheduler.programar()
         return ResultadoAcreditacion.Acreditado(usuario.nombre, validado)
     }
 

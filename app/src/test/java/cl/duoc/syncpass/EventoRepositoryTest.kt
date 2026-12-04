@@ -19,6 +19,7 @@ import cl.duoc.syncpass.domain.Rol
 import cl.duoc.syncpass.soporte.BasePruebas
 import cl.duoc.syncpass.soporte.FakeCatalogoApi
 import cl.duoc.syncpass.soporte.FakeSyncApi
+import cl.duoc.syncpass.soporte.FakeSyncScheduler
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -74,6 +75,7 @@ class EventoRepositoryTest : BasePruebas() {
             db = db,
             ubicacion = UbicacionProvider(contexto),
             sincronizacion = SincronizacionRepository(db, syncApi),
+            syncScheduler = FakeSyncScheduler(),
             catalogoApi = catalogoApi
         )
     }

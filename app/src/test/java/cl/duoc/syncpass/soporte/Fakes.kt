@@ -10,6 +10,7 @@ import cl.duoc.syncpass.data.remote.ProyectoRemoto
 import cl.duoc.syncpass.data.remote.SincronizacionRequest
 import cl.duoc.syncpass.data.remote.SincronizacionResponse
 import cl.duoc.syncpass.data.remote.SyncApi
+import cl.duoc.syncpass.sync.SyncScheduler
 
 /**
  * Dobles de las APIs de red. No hay backend en las pruebas unitarias: lo que se
@@ -90,3 +91,12 @@ class FakeCatalogoApi : CatalogoApi {
 
 /** Asistencias que el fake recibe, por si una prueba necesita inspeccionarlas. */
 fun SincronizacionRequest.asistenciasRecibidas(): List<AsistenciaRemota> = asistencias
+
+
+/** Registra cuantas veces la logica pidio sincronizar, sin tocar WorkManager. */
+class FakeSyncScheduler : SyncScheduler {
+    var programados = 0
+    override fun programar() {
+        programados += 1
+    }
+}
