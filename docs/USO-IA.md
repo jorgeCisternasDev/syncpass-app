@@ -18,7 +18,7 @@ La IA no reemplaza el criterio. Se usÃ³ para **leer, proponer, escribir borrad
 | Arquitectura | Borrador de diagramas C4 y explicaciÃ³n de capas | Se ajustÃ³ al cÃ³digo real y a lo que el profesor pregunta | `docs/ARQUITECTURA.md` |
 | API | Esqueleto de controladores, servicios, repositorios y DTO | Se definieron reglas de negocio, roles e idempotencia | `syncpass-api`, 71 tests |
 | Panel web | Componentes, rutas, cliente HTTP y tests | Se revisÃ³ el flujo de login, el guard por rol y la accesibilidad bÃ¡sica | `syncpass-web`, 25 tests |
-| App Android | Pantallas Compose, ViewModels, repositorios y worker | Se definiÃ³ la separaciÃ³n Room/Retrofit y el comportamiento offline | `syncpass-app`, 83 tests |
+| App Android | Pantallas Compose, ViewModels, repositorios y worker | Se definiÃ³ la separaciÃ³n Room/Retrofit y el comportamiento offline | `syncpass-app`, 160 tests |
 | Tests | Casos y datos de prueba | Se ejecutaron y se corrigiÃ³ lo que fallaba | Reportes de cobertura |
 | Despliegue | Dockerfile, variables y comandos | Se eligiÃ³ Railway, se creÃ³ la base y se verificÃ³ la persistencia | URL pÃºblica y README de entrega |
 | DocumentaciÃ³n | Borradores en Markdown | Se corrigiÃ³ el lenguaje, se quitaron promesas que no se podÃ­an probar | Repositorios |
@@ -39,7 +39,7 @@ La IA no reemplaza el criterio. Se usÃ³ para **leer, proponer, escribir borrad
 | Cobertura API | JaCoCo | 73,5 % de lÃ­neas |
 | Web compila y pasa tests | `npm test` y `npm run build` | 25 pruebas, 0 fallos |
 | Cobertura web | `npm run test:coverage` | 55,3 % de lÃ­neas |
-| App compila y pasa tests | `.\gradlew.bat testDebugUnitTest` | 83 pruebas, 0 fallos |
+| App compila y pasa tests | `.\gradlew.bat testDebugUnitTest` | 160 pruebas, 0 fallos |
 | APK firmado | `apksigner verify --print-certs` | Firma release de SyncPass |
 | Servicio en lÃ­nea | `GET /api/health` | `success=true`, `status=UP` |
 | Persistencia | Reinicio del servicio y nueva consulta | Proyecto y evento siguen ahÃ­ |

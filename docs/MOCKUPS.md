@@ -41,17 +41,17 @@ flowchart LR
 | Perfil / QR | `perfil` | `ui/screens/perfil/PerfilScreen.kt` | Implementada | Identidad, QR y participaciones. |
 | Encuesta | `encuesta/{id}` | `ui/screens/encuesta/EncuestaScreen.kt` | Implementada | Satisfacción y utilidad tras acreditar. |
 
-**Trazabilidad:** 9/9 pantallas implementadas, 83 tests unitarios y capturas de las pantallas principales en `assets/`. La app instalada en el teléfono es la fuente final; el APK es la evidencia.
+**Trazabilidad:** 9/9 pantallas implementadas, 160 tests unitarios y capturas de las pantallas principales en `assets/`. La app instalada en el teléfono es la fuente final; el APK es la evidencia.
 
 ## 3. Implementado vs backlog
 
 | Pieza | Implementado | Backlog declarado |
 | --- | --- | --- |
 | Panel | 6 vistas con roles, Mantine y Atomic Design; 25 tests | Reportes exportables y analítica histórica. |
-| App | 9 pantallas, Room, WorkManager, GPS, cámara y 83 tests | Revalidar el QR con cámara física en la última publicación; push; recuperación de clave; exportables. |
+| App | 9 pantallas, Room, WorkManager, GPS, cámara y 160 tests | Revalidar el QR con cámara física en la última publicación; push; recuperación de clave; exportables. |
 | API | CRUD, sync idempotente, cupos, roles, health; 71 tests | Gateway real; Cognito perfil alternativo; Flyway en el esquema. |
 | Base | PostgreSQL Supabase con 6 tablas y 19 filas | Versionado con Flyway y `ddl-auto=validate` estricto. |
-| Testing | 71 API · 25 web · 83 app | Cobertura móvil representativa (Robolectric no es representativo). |
+| Testing | 71 API · 25 web · 83 app | Pruebas instrumentadas en dispositivo (Robolectric corre en JVM). |
 
 ## 4. Cómo se presentan
 

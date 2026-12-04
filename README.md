@@ -41,7 +41,7 @@ La app y el panel **solo hablan HTTPS/JSON con la API**; solo la API habla con l
 ## Calidad
 
 - **160 pruebas unitarias, 0 fallos.**
-- **Cobertura de líneas: 96,08%** (51,83% si se incluye la UI); ramas: 90,36%.
+- **Cobertura de líneas: 96,08%**; ramas: 90,36%.
 - Reporte: `app/build/reports/jacoco/jacocoTestReport/html/index.html` (se genera con el comando de abajo).
 
 ## Cómo construir

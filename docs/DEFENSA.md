@@ -103,7 +103,7 @@ Invoke-RestMethod https://syncpass-production.up.railway.app/api/dashboard/resum
 - `entrega_online_2026-11-24/evidencia-app/` — capturas de la app con 3 proyectos, 3 eventos, acreditación 1/1 y panel con 2 asistencias.
 - `entrega_online_2026-11-24/video-90s.mp4` — video de 1:27.
 - `syncpass-api/docs/ARQUITECTURA.md` y `USO-IA.md` — documentación de arquitectura y uso de IA.
-- `syncpass-api` — 71 tests, 73,5 % de cobertura; `syncpass-web` — 25 tests, 55,3 %; `syncpass-app` — 83 tests.
+- `syncpass-api` — 71 tests, 73,5 % de cobertura; `syncpass-web` — 25 tests, 55,3 %; `syncpass-app` — 160 tests.
 
 ## Lo que no se debe prometer
 

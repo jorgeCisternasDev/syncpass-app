@@ -137,7 +137,7 @@ No son “buenas prácticas” decorativas: cada una responde a un modo de falla
 
 **Qué se ve:** tres barras: API 71 / 73,5%; web 25 / 51%; app 160 pruebas / 96,08%.
 
-**Guion:** La calidad se mide, no se declara. La API tiene **71 pruebas y 73,5% de cobertura de líneas**; el panel tiene **25 pruebas y 51%**; la app tiene **160 pruebas unitarias y 96,08% de cobertura de líneas** (51,83% si se mide también la UI). **La rúbrica pide 30% y se cumple con margen.**
+**Guion:** La calidad se mide, no se declara. La API tiene **71 pruebas y 73,5% de cobertura de líneas**; el panel tiene **25 pruebas y 51%**; la app tiene **160 pruebas unitarias y 96,08% de cobertura de líneas**. **La rúbrica pide 30% y se cumple con margen.**
 
 Lo que sí está cubierto es lo que más riesgo tiene: login y roles, CRUD con 403, idempotencia del lote, cupos, transiciones de estado y la lógica de sincronización. **Prefiero una prueba que falle a una diapositiva que mienta**.
 

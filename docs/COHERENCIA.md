@@ -20,7 +20,7 @@ Este documento audita la documentación contra el código, la base y el servicio
 | 3 roles: Coordinador, Monitor, Asistente | `AuthService`, `usuario_roles` | `ROLES_VALIDOS` y 5 asignaciones en la base. |
 | 25 tests web / 55,3 % líneas | `npm run test:coverage` | 9 archivos, 0 fallos; reporte de cobertura. |
 | 71 tests API / 73,5 % líneas | `gradlew test` + JaCoCo | Reporte de la API. |
-| 83 tests Android | `gradlew testDebugUnitTest` | Reporte de la app. |
+| 160 tests Android | `gradlew testDebugUnitTest` | Reporte de la app. |
 | Gateway real en Railway | `gateway` service | `/gw/health` y `/api/health` responden 200. |
 | Panel React con Mantine y Atomic Design | `syncpass-web` | `package.json`, `src/ui/*`, build y tests. |
 | C4 C1/C2/C3 | `ARQUITECTURA.md` | C1 contexto, C2 contenedores, C3 API/gateway/web/app. |
@@ -52,7 +52,7 @@ Este documento audita la documentación contra el código, la base y el servicio
 
 - Web: `npm test` (25/25), `npm run test:coverage` (55,3 % líneas), `npm run build`.
 - API: `gradlew test` (71), JaCoCo 73,5 %.
-- App: `gradlew testDebugUnitTest` (83).
+- App: `gradlew testDebugUnitTest` (160).
 - En vivo: `/api/health`, `/gw/health`, login y panel.
 - Base: consulta a `information_schema.tables` y conteos por tabla.
 
