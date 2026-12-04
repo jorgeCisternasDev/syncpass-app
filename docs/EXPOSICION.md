@@ -29,7 +29,7 @@ Lo que el cliente necesitaba era simple de decir y difícil de hacer: **acredita
 
 **Qué se ve:** cuatro cajas: app Android, API Spring Boot, panel React, PostgreSQL.
 
-**Guion:** SyncPass tiene cuatro piezas y **cada una hace una sola cosa**. La app Android acredita y guarda en el teléfono; la API Spring Boot aplica las reglas y es la única que toca la base; el panel React coordina proyectos, eventos y usuarios; y PostgreSQL guarda la verdad. La app y el panel **no hablan entre sí**: hablan con la API. Esa separación es lo que permite que la app funcione sin red y que el panel vea lo mismo que el teléfono.
+**Guion:** SyncPass tiene cuatro piezas y un gateway y **cada una hace una sola cosa**. La app Android acredita y guarda en el teléfono; la API Spring Boot aplica las reglas y es la única que toca la base; el panel React coordina proyectos, eventos y usuarios; y PostgreSQL guarda la verdad. La app y el panel **no hablan entre sí**: hablan con la API. Esa separación es lo que permite que la app funcione sin red y que el panel vea lo mismo que el teléfono.
 
 Son **tres repositorios**: `syncpass-api`, `syncpass-web` y `syncpass-app`. No es un monolito disfrazado: cada repo se puede construir y desplegar por separado.
 
@@ -39,7 +39,7 @@ Son **tres repositorios**: `syncpass-api`, `syncpass-web` y `syncpass-app`. No e
 
 **Qué se ve:** línea de tiempo con cinco hitos.
 
-**Guion:** Lo abordé en cinco etapas. **Primero el caso y los requisitos**: leer el caso del CITT, separar lo que era deseable de lo que era obligatorio y escribir los 22 requisitos funcionales y los 13 no funcionales. **Segundo la arquitectura**: decidir las cuatro piezas y el flujo de datos antes de escribir código. **Tercero el backend**: API, roles, reglas, pruebas. **Cuarto el panel web**: login, dashboard, administración. **Quinto la app móvil**: Room, WorkManager, QR y sincronización.
+**Guion:** Lo abordé en cinco etapas. **Primero el caso y los requisitos**: leer el caso del CITT, separar lo que era deseable de lo que era obligatorio y escribir los 25 requisitos funcionales y los 13 no funcionales. **Segundo la arquitectura**: decidir las cuatro piezas y un gateway y el flujo de datos antes de escribir código. **Tercero el backend**: API, roles, reglas, pruebas. **Cuarto el panel web**: login, dashboard, administración. **Quinto la app móvil**: Room, WorkManager, QR y sincronización.
 
 No fue una cascada perfecta: hubo idas y vueltas. Pero **el orden importó**: primero las reglas y el contrato de datos; después las pantallas. Si hubiera empezado por la UI, habría tenido que rehacerla cuando cambiaron las reglas de cupo y de idempotencia.
 
@@ -49,7 +49,7 @@ No fue una cascada perfecta: hubo idas y vueltas. Pero **el orden importó**: pr
 
 **Qué se ve:** cuatro requisitos destacados: offline, idempotencia, roles, cupos.
 
-**Guion:** De los 22 requisitos, cuatro mandaron el diseño. **Offline de verdad**: la app tenía que crear registros sin red y subirlos después. **Idempotencia**: reenviar el mismo lote no podía duplicar asistencias ni encuestas. **Roles**: Coordinador, Monitor y Asistente, con permisos distintos; el front podía ocultar botones, pero **la seguridad real tenía que estar en la API**. **Cupos**: un evento no podía aceptar más personas de las que caben, ni siquiera con dos monitores sincronizando a la vez.
+**Guion:** De los 25 requisitos, cuatro mandaron el diseño. **Offline de verdad**: la app tenía que crear registros sin red y subirlos después. **Idempotencia**: reenviar el mismo lote no podía duplicar asistencias ni encuestas. **Roles**: Coordinador, Monitor y Asistente, con permisos distintos; el front podía ocultar botones, pero **la seguridad real tenía que estar en la API**. **Cupos**: un evento no podía aceptar más personas de las que caben, ni siquiera con dos monitores sincronizando a la vez.
 
 Esos cuatro requisitos explican casi toda la arquitectura. Si el profesor pregunta “¿por qué esta complejidad?”, la respuesta es: **porque el caso real la exige**.
 
@@ -71,7 +71,7 @@ Este nivel sirve para acotar: **no prometo lo que no está**. Si el cliente pide
 
 **Guion:** En el C2 aparecen las piezas desplegables. El panel React se sirve desde el mismo Spring Boot, pero sigue siendo un front separado en código y en repositorio. La app Android es un APK firmado. La API es un contenedor Docker que corre con un usuario no root. La base es **PostgreSQL administrado en Supabase**, en la región `us-west-2`.
 
-Las flechas importan: **la app y el panel solo hablan HTTPS/JSON con la API**; la API es la única que habla JPA con la base. Esa es la regla que permite cambiar el proveedor de la API sin tocar la app. Hoy la API corre en Railway; mañana podría correr en una VM de EC2 o de Azure cambiando solo las variables de conexión.
+Las flechas importan: **la app y el panel solo hablan HTTPS/JSON con el gateway/API**; la API es la única que habla JPA con la base. Esa es la regla que permite cambiar el proveedor de la API sin tocar la app. Hoy la API corre en Railway; mañana podría correr en una VM de EC2 o de Azure cambiando solo las variables de conexión.
 
 ---
 

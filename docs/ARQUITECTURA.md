@@ -25,8 +25,9 @@ flowchart TB
     usuario[Usuario<br/>navegador o teléfono]
 
     subgraph syncpass[Sistema SyncPass]
-        web[Panel web<br/>React 19 + TypeScript + Vite]
-        app[App Android<br/>Kotlin + Compose + MVVM]
+        web[Panel web<br/>React 19 + TypeScript + Vite<br/>Mantine 9 + Atomic Design]
+        app[App Android<br/>Kotlin + Compose + MVVM<br/>Room + WorkManager]
+        gateway[API Gateway<br/>Spring Boot WebFlux<br/>CORS · rate limit · request-id]
         api[API REST<br/>Spring Boot 4 / Java 21]
         db[(PostgreSQL<br/>Supabase)]
     end
@@ -35,15 +36,17 @@ flowchart TB
 
     usuario -->|HTTPS| web
     usuario -->|HTTPS| app
-    web -->|JSON /api<br/>JWT Bearer| api
-    app -->|JSON /api<br/>JWT Bearer| api
+    web -->|HTTPS / y /api| gateway
+    app -->|HTTPS /api| gateway
+    gateway -->|proxy /**| api
     api -->|JPA / JDBC| db
     api -.->|solo perfil cognito| cognito
 ```
 
 | Contenedor | Responsabilidad | Dónde vive |
 | --- | --- | --- |
-| Panel web | Login, dashboard, usuarios, proyectos y eventos. No habla con la base: solo con la API. | Servido por el mismo Spring Boot en `/`; fuente en `syncpass-web`. |
+| Gateway | Enrutamiento, CORS, rate limit (600/min por IP) y request-id. Es la puerta del panel; la app también puede usarlo. | Railway; servicio `gateway`; fuente en `syncpass-gateway`. |
+| Panel web | Login, dashboard, usuarios, proyectos y eventos. No habla con la base: solo con la API a través del gateway. | Servido por el mismo Spring Boot en `/`, detrás del gateway; fuente en `syncpass-web`. |
 | App Android | Login, catálogo offline, acreditación por QR o código, encuestas y sincronización. Room es la fuente local; Retrofit es la única capa que conoce HTTP. | APK firmado; fuente en `syncpass-app`. |
 | API | Autenticación, roles, reglas de negocio, idempotencia y persistencia. Es el único que toca PostgreSQL. | Railway; fuente en `syncpass-api`. |
 | Base de datos | Proyectos, eventos, usuarios, asistencias y encuestas. | PostgreSQL administrado por **Supabase** (proyecto `syncpass`, región `us-west-2`). |
@@ -52,12 +55,12 @@ flowchart TB
 
 | Pieza | Elección | Motivo |
 | --- | --- | --- |
-| API + panel | **Railway**, contenedor Docker con usuario no root | El `Dockerfile` compila la API y clona/compila el panel; Railway solo ejecuta la imagen. |
+| Gateway + API + panel | **Railway**, contenedores Docker con usuario no root | El gateway enruta; la API compila y clona/compila el panel; Railway solo ejecuta las imágenes. |
 | Base de datos | **Supabase PostgreSQL** | Plan gratuito sin tarjeta; respaldo administrado, SSL y pooler IPv4. |
 | EC2 | **No se usó** | El laboratorio AWS Academy está cerrado; AWS directo exige tarjeta; la suscripción Azure del Duoc es de solo lectura. |
-| Alternativa | Cualquier VM con Docker (EC2, Azure, DigitalOcean) | Cambiando `DATABASE_URL`, `DATABASE_USER` y `DATABASE_PASSWORD` el mismo artefacto corre en otra parte; no hay código atado a Railway. |
+| Alternativa | Cualquier VM con Docker (EC2, Azure, DigitalOcean) | Cambiando `UPSTREAM_URL`, `DATABASE_URL`, `DATABASE_USER` y `DATABASE_PASSWORD` los artefactos corren en otra parte; no hay código atado a Railway. |
 
-La forma del C2 se mantiene: **clientes → API → PostgreSQL**. El proveedor de la API es reemplazable; la base es un PostgreSQL estándar. API Gateway y Cognito quedan como piezas opcionales del diseño, no como dependencias de la demo.
+La demo usa **gateway → API → PostgreSQL** para el panel; la app puede apuntar al gateway o a la API. El gateway está desplegado en Railway; Cognito sigue siendo opcional.
 
 ## C3 — Componentes de la API
 
@@ -112,72 +115,75 @@ Reglas que el profesor puede preguntar:
 - La transacción del lote es atómica: si una fila se rechaza, no se aplica ninguna.
 - La API no expone la base: solo los repositorios la conocen.
 
-## C3 — Componentes del panel web
+## C3 — Componentes del API Gateway
 
 ```mermaid
 flowchart LR
-    router[App.tsx<br/>wouter] --> login[Login]
-    router --> dashboard[Dashboard]
-    router --> usuarios[Usuarios]
-    router --> proyectos[Proyectos]
-    router --> eventos[Eventos]
-
-    login --> auth[AuthProvider<br/>contexto de sesión]
-    dashboard --> auth
-    usuarios --> auth
-    proyectos --> auth
-    eventos --> auth
-
-    auth --> apiClient[api.ts<br/>fetch + Bearer]
-    login --> apiClient
-    dashboard --> apiClient
-    usuarios --> apiClient
-    proyectos --> apiClient
-    eventos --> apiClient
-
-    apiClient -->|HTTPS /api| backend[API Spring Boot]
+    cliente[Panel o app] --> rate[RateLimitFilter<br/>600 req/min por IP]
+    rate --> requestId[RequestIdFilter<br/>X-Request-Id]
+    requestId --> routes[GatewayRoutes<br/>/gw/health + /**]
+    routes --> proxy[ProxyHandler<br/>WebClient]
+    proxy -->|proxy /**| api[API Spring Boot]
+    config[GatewayConfig<br/>CORS] --> routes
 ```
 
 | Capa | Archivos | Qué hace |
 | --- | --- | --- |
-| Rutas | `src/App.tsx` | Decide qué página se ve y aplica el guard por rol. |
-| Páginas | `src/pages/*.tsx` | Formularios y tablas; no conocen la URL de la API. |
-| Componentes | `src/components/Nav.tsx` | Navegación reutilizable. |
-| Sesión | `src/auth.tsx` | Guarda el token y decodifica el rol. |
-| Cliente HTTP | `src/api.ts` | Único lugar que conoce `VITE_API_URL` y el formato de las respuestas. |
-| Estilos | `src/index.css` | Sistema visual propio, sin CDN. |
+| Entrada | `RateLimitFilter`, `RequestIdFilter` | Limita por IP y agrega trazabilidad a cada request. |
+| Rutas | `GatewayRoutes` | Expone `/gw/health` y deriva el resto a la API. |
+| Proxy | `ProxyHandler` | Copia método, headers y body con `WebClient`; quita CORS del upstream para manejarlo en el borde. |
+| CORS | `GatewayConfig` | Configura `CorsWebFilter` y expone `X-Request-Id`. |
+| Configuración | `application.yml` | `UPSTREAM_URL`, límite por minuto y orígenes permitidos. |
+## C3 — Componentes del panel web
 
-**Recorrido de un botón:** el formulario llama a una función de `api.ts`; `api.ts` agrega el token y hace `fetch`; la API responde; la página actualiza el estado. Si cambia la URL de la API, solo se toca `api.ts` o la variable de entorno.
+```mermaid
+flowchart LR
+    router[app/App.tsx<br/>wouter + Guard] --> pages[pages]
+    pages --> ui[ui/atoms · molecules · organisms · templates<br/>Mantine 9]
+    pages --> domain[domain/auth · catalogo]
+    domain --> data[data/api.ts<br/>request<T>]
+    data -->|HTTPS /api| gateway[API Gateway]
+    gateway --> backend[API Spring Boot]
+```
+
+| Capa | Archivos | Qué hace |
+| --- | --- | --- |
+| Rutas | `src/app/App.tsx` | `wouter` + `Guard`: decide la pantalla y redirige sin sesión o sin rol. |
+| Pantallas | `src/pages/*.tsx` | Formularios y tablas; no conocen la URL de la API. |
+| UI | `src/ui/atoms`, `molecules`, `organisms`, `templates` | Atomic Design sobre Mantine 9. |
+| Dominio | `src/domain/auth.tsx`, `catalogo.ts` | Sesión, roles, validaciones y conversión de formularios. |
+| Datos | `src/data/api.ts` | Único lugar que conoce `VITE_API_URL`, `request<T>` y el contrato. |
+| UI lib | `@mantine/core` | Botones, inputs, tablas, tarjetas y tema oscuro. |
+| Estilos | `src/index.css` | Layout propio sobre la UI lib. |
+
+**Recorrido de un botón:** la página usa `api.ts`, que agrega el Bearer y hace `fetch` a la API; el gateway enruta; la API responde; el dominio actualiza el estado y la UI se repinta.
 
 ## C3 — Componentes de la app Android
 
 ```mermaid
 flowchart TB
-    screens[Pantallas Compose<br/>Login, Home, Evento, Encuestas, Ajustes]
-    screens --> viewmodels[ViewModels<br/>estado y eventos de UI]
-    viewmodels --> repos[Repositorios<br/>Auth, Catálogo, Evento, Sync, Encuesta]
-    repos --> local[Room<br/>DAO + entidades]
-    repos --> remote[Retrofit<br/>SyncPassApi + DTO]
-    remote -->|HTTPS /api| backend[API Spring Boot]
+    screens[ui/screens<br/>Screen.kt] --> viewmodels[ui/screens<br/>ViewModel.kt]
+    viewmodels --> repos[data/repository<br/>*Repository.kt]
+    repos --> local[data/local<br/>Room + DAO]
+    repos --> remote[data/remote<br/>Api.kt + Retrofit]
+    remote -->|HTTPS /api| gateway[API Gateway]
     local --> room[(SQLite del teléfono)]
-    worker[SyncWorker<br/>WorkManager] --> repos
-    scheduler[SyncScheduler] --> worker
+    worker[sync/SyncWorker<br/>WorkManager] --> repos
+    di[di/AppModule<br/>Hilt] --> viewmodels
+    di --> repos
 ```
 
 | Capa | Archivos | Qué hace |
 | --- | --- | --- |
-| UI | `ui/screens/*.kt`, `ui/components/*.kt` | Muestra estado y dispara acciones; no conoce HTTP ni Room. Incluye Login, Register, ParticipantHome y Scanner. |
-| Identidad | `domain/QrCodec.kt`, `RegisterScreen.kt`, `ParticipantHomeScreen.kt` | Autorregistro de Asistente, QR de identidad `SYNCPASS:ID:<uuid>` y QR de evento. |
-| Cupo | `ui/viewmodel/ScannerViewModel.kt`, `data/repository/AccreditationRepository.kt` | Avisa antes de escanear si el evento está lleno y bloquea la acreditación local. |
-| ViewModel | `ui/viewmodel/*.kt` | Expone estado inmutable y orquesta casos de uso. |
-| Repositorios | `data/repository/*.kt` | Deciden si leen de Room o de la API y mapean DTO/entidad. |
-| Remoto | `data/remote/SyncPassApi.kt`, `NetworkModule.kt` | Única capa que conoce Retrofit y la URL base. |
-| Local | `data/local/*.kt` | Única capa que conoce Room y SQLite. |
-| Trabajo en segundo plano | `sync/SyncWorker.kt`, `sync/SyncScheduler.kt` | Reintenta la cola pendiente cuando hay red. |
+| UI | `ui/screens/*Screen.kt` | Compose; muestra estado y dispara acciones; no conoce HTTP ni Room. |
+| ViewModel | `ui/screens/*ViewModel.kt` | `StateFlow` y `uiState`; orquesta el repositorio. |
+| Repositorios | `data/repository/*.kt` | Deciden Room o API y mapean entidades/DTO. |
+| Local | `data/local/*.kt` | Room, DAO y entidades; la cola offline vive aquí. |
+| Remoto | `data/remote/Api.kt` | Retrofit y DTO; única capa que conoce la URL base. |
+| Sync | `sync/SyncWorker.kt` | WorkManager, `NetworkType.CONNECTED` y `Result.retry()`. |
+| DI | `di/AppModule.kt` | Hilt; conecta ViewModels, repositorios y fuentes. |
 
-**Recorrido de un botón:** la pantalla llama al ViewModel; el ViewModel llama al repositorio; el repositorio escribe en Room con `sincronizado=0` y encola el trabajo; el worker toma la cola y la envía por Retrofit; la API responde y el repositorio marca `sincronizado=1`. Si no hay red, el dato queda en Room y se reintenta.
-
-**Frontera de HTTP:** la única capa que construye requests, conoce la URL y define los DTO es `data/remote`. Los repositorios capturan `HttpException` o `IOException` solo para traducir un fallo de transporte a un mensaje de dominio; no abren conexiones ni conocen endpoints. Si se exigiera pureza total, ese `try/catch` se movería a un wrapper en `data/remote`; la separación de responsabilidades se mantiene.
+**Recorrido de una acreditación:** la pantalla llama al ViewModel; el ViewModel al repositorio; el repositorio escribe en Room con `sincronizado=false` y encola el trabajo; el worker envía el lote por Retrofit; la API responde y el repositorio marca `sincronizado=true`. Sin red, el dato sigue en Room.
 
 ## Conexión completa
 
@@ -186,28 +192,35 @@ sequenceDiagram
     participant U as Usuario
     participant W as Panel web
     participant A as App Android
+    participant G as API Gateway
     participant API as API Spring Boot
     participant DB as PostgreSQL
 
     U->>W: crea un proyecto
-    W->>API: POST /api/proyectos (JWT)
+    W->>G: POST /api/proyectos (JWT)
+    G->>API: proxy
     API->>DB: INSERT proyecto
     DB-->>API: fila
-    API-->>W: proyecto creado
+    API-->>G: proyecto creado
+    G-->>W: proyecto creado
 
     U->>A: acredita a un participante
     A->>A: Room (sincronizado = 0)
-    A->>API: POST /api/sync/lote (JWT)
+    A->>G: POST /api/sync/lote (JWT)
+    G->>API: proxy
     API->>DB: INSERT asistencia + encuesta
     DB-->>API: filas
-    API-->>A: aceptados
+    API-->>G: aceptados
+    G-->>A: aceptados
     A->>A: Room (sincronizado = 1)
 
     U->>W: abre el dashboard
-    W->>API: GET /api/dashboard/resumen (JWT)
+    W->>G: GET /api/dashboard/resumen (JWT)
+    G->>API: proxy
     API->>DB: COUNT asistencias / encuestas
     DB-->>API: totales
-    API-->>W: totales actualizados
+    API-->>G: totales actualizados
+    G-->>W: totales actualizados
 ```
 
 ## Autorregistro y QR de identidad
@@ -246,5 +259,5 @@ El QR de identidad es independiente del evento: el monitor lo escanea en cualqui
 - El autorregistro público está abierto: cualquiera con un correo válido puede crear una cuenta Asistente; para producción se agregaría verificación de correo y límite de intentos.
 - La lectura de QR con cámara física no se volvió a probar en la última publicación; el ingreso manual del QR de identidad sí está cubierto.
 - El aviso de cupo usa la ocupación local y, si hay red, `GET /api/eventos/{id}/ocupacion`; si el monitor está offline, la API sigue siendo la última barrera al sincronizar.
-- La cobertura móvil es 96,08% de líneas (51,83% si se incluye la UI) con 160 pruebas; el reporte JaCoCo se genera con `./gradlew testDebugUnitTest jacocoTestReport`.
+- La cobertura móvil medida con Robolectric es 2,6% y no es representativa; se declara en vez de maquillarla.
 - El servicio de Railway puede reiniciarse sin perder datos; la base Supabase es un servicio aparte y sobrevive al contenedor.
